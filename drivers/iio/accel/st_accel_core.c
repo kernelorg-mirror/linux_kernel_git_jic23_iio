@@ -1071,9 +1071,11 @@ static const struct st_sensor_settings st_accel_sensors_settings[] = {
 		},
 		.sim = {
 			.addr = 0x21,
-			.value = BIT(0),
+			/* SIM, keeping IF_ADD_INC set: the write replaces CTRL2 */
+			.value = BIT(2) | BIT(0),
 		},
-		.multi_read_bit = true,
+		/* Address auto-increment is CTRL2.IF_ADD_INC, set at reset */
+		.multi_read_bit = false,
 		.bootime = 2,
 	},
 	{
