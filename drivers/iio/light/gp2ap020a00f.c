@@ -44,7 +44,6 @@
 #include <linux/mutex.h>
 #include <linux/regmap.h>
 #include <linux/regulator/consumer.h>
-#include <linux/slab.h>
 #include <linux/unaligned.h>
 
 #include <linux/iio/buffer.h>
@@ -254,7 +253,6 @@ struct gp2ap020a00f_data {
 	const struct gp2ap020a00f_chip_info *chip_info;
 	struct i2c_client *client;
 	struct mutex lock;
-	char *buffer;
 	struct regulator *vled_reg;
 	unsigned long flags;
 	enum gp2ap020a00f_opmode cur_opmode;
@@ -262,6 +260,8 @@ struct gp2ap020a00f_data {
 	struct regmap *regmap;
 	unsigned int thresh_val[4];
 	wait_queue_head_t data_ready_queue;
+	/* Two 32-bit light channels, one 16-bit proximity channel, timestamp */
+	IIO_DECLARE_BUFFER_WITH_TS(u8, buffer, 10);
 };
 
 static const u8 gp2ap020a00f_reg_init_tab[] = {
@@ -1451,10 +1451,6 @@ static int gp2ap020a00f_buffer_postenable(struct iio_dev *indio_dev)
 			return err;
 	}
 
-	data->buffer = kmalloc(indio_dev->scan_bytes, GFP_KERNEL);
-	if (!data->buffer)
-		return -ENOMEM;
-
 	return 0;
 }
 
@@ -1487,7 +1483,6 @@ static int gp2ap020a00f_buffer_predisable(struct iio_dev *indio_dev)
 			return err;
 	}
 
-	kfree(data->buffer);
 	return 0;
 }
 
