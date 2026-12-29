@@ -464,7 +464,7 @@ static int adxl345_set_inact_time(struct adxl345_state *st, u32 val_int,
 {
 	if (val_int > 0) {
 		/* Time >= 1s, inactivity */
-		return adxl345_set_inactivity_time(st, val_int);
+		return adxl345_set_inactivity_time(st, min(val_int, U8_MAX));
 	} else if (val_int == 0) {
 		if (val_fract > 0) {
 			/* Time < 1s, free-fall */
